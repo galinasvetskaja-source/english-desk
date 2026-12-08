@@ -19,7 +19,7 @@ body{margin:0}
 :root{
   --bg:#EEF2EE; --surface:#FFFFFF; --sunk:#E3EAE5; --ink:#1F2B27; --muted:#5B6964; --line:#D3DDD7;
   --accent:#2E5A78; --accent-soft:#DCE7EF; --marker:#F3E4A6;
-  --ok:#2F7A55; --ok-soft:#DCEFE3; --warn:#8A6417; --warn-soft:#F6EBCF; --info:#2E5A78; --info-soft:#DCE7EF; --bad:#A3423A; --bad-soft:#F5DEDB;
+  --ok:#2F7A55; --ok-soft:#DCEFE3; --warn:#8A6417; --warn-soft:#F6EBCF; --info:#2E5A78; --info-soft:#DCE7EF; --bad:#A3423A; --bad-soft:#F5DEDB; --miss:#2F5FD0; --miss-soft:#E2EAFD;
   --teacher:#6B4E8A; --teacher-soft:#ECE4F3;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -28,12 +28,12 @@ body{margin:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#151C1A; --surface:#1D2623; --sunk:#25302C; --ink:#E5ECE8; --muted:#9AA9A3; --line:#33403B;
   --accent:#8DB7D6; --accent-soft:#233746; --marker:#5C5122;
-  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523;
+  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:#8DB7FF; --miss-soft:#1E2E4A;
   --teacher:#C3A8E0; --teacher-soft:#2E2639; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#151C1A; --surface:#1D2623; --sunk:#25302C; --ink:#E5ECE8; --muted:#9AA9A3; --line:#33403B;
   --accent:#8DB7D6; --accent-soft:#233746; --marker:#5C5122;
-  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523;
+  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:#8DB7FF; --miss-soft:#1E2E4A;
   --teacher:#C3A8E0; --teacher-soft:#2E2639; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
@@ -95,6 +95,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .p-done{background:var(--ok-soft);color:var(--ok)}
 .p-checked{background:var(--info-soft);color:var(--info)}
 .p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-miss{background:var(--miss-soft);color:var(--miss)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;font-weight:700;font-size:.9rem;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .btn:hover{border-color:var(--accent)}
@@ -112,17 +113,21 @@ section{display:flex;flex-direction:column;gap:12px}
 .player{display:flex;flex-direction:column;gap:16px}
 .task{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
 .task .instr{color:var(--muted);font-size:.95rem}
-.rule{padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.92rem}
+.rule{padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.92rem;line-height:1.55}
+.rule p+p,.rule ul+p,.rule p+ul{margin-top:.55em}
+.rule ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:2px}
 .passage{padding:14px 16px;background:var(--bg);border-radius:8px;border:1px solid var(--line);max-width:68ch}
 .passage p+p{margin-top:.6em}
 .items{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:8px}
 .item.good{border-color:var(--ok);background:var(--ok-soft)}
-.item.bad{border-color:var(--bad);background:var(--bad-soft)}
+.item.bad{border-color:var(--miss);background:var(--miss-soft)}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:.95rem}
 .opt input{margin:0;accent-color:var(--accent)}
 .gapline{line-height:2.1}
+:root .gapline input.ok,:root select.dd.ok,:root .txt.ok,html[data-skin] .gapline input.ok,html[data-skin] select.dd.ok,html[data-skin] .txt.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+:root .gapline input.no,:root select.dd.no,:root .txt.no,html[data-skin] .gapline input.no,html[data-skin] select.dd.no,html[data-skin] .txt.no{border-color:var(--miss);background:var(--miss-soft);color:var(--miss)}
 .gapline input{width:9.5em;max-width:60%;border:0;border-bottom:2px solid var(--accent);background:var(--bg);padding:2px 6px;border-radius:4px 4px 0 0}
 .bank{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed var(--line);border-radius:8px}
 .bank span{padding:3px 10px;border-radius:999px;background:var(--marker);font-size:.92rem}
@@ -137,7 +142,7 @@ textarea.txt{min-height:64px;resize:vertical}
 /* teacher review */
 .ans{display:inline-block;padding:0 6px;border-radius:4px;font-weight:700}
 .ans.ok{background:var(--ok-soft);color:var(--ok)}
-.ans.no{background:var(--bad-soft);color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.ans.no{background:var(--miss-soft);color:var(--miss);text-decoration:line-through;text-decoration-thickness:1px}
 .ans.miss{background:var(--sunk);color:var(--muted);font-weight:400}
 .corr{color:var(--ok);font-weight:700}
 .later{font-size:.85rem;color:var(--muted)}
@@ -217,10 +222,10 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .mode-d{color:var(--muted);font-size:.9rem}
 .mode-n{font-size:.8rem;color:var(--accent);font-weight:700;margin-top:4px}
 .res{font-weight:700;min-height:1.5em}
-.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.res.ok{color:var(--ok)}.res.bad{color:var(--miss)}
 .ctx-sent{font-size:1.2rem;line-height:2.2;max-width:36ch}
 .txt.inline{display:inline-block;width:9em;max-width:70%;margin:0 4px;border:0;border-bottom:2px solid var(--accent);border-radius:4px 4px 0 0;text-align:center}
-.card.ok{border-color:var(--ok)}.card.bad{border-color:var(--bad)}
+.card.ok{border-color:var(--ok)}.card.bad{border-color:var(--miss)}
 .speedbar{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px}
 .timer{font-family:var(--f-display);font-weight:700;font-size:1.6rem;font-variant-numeric:tabular-nums}
 .timer.low{color:var(--bad)}
@@ -232,7 +237,7 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .pair{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);text-align:left;min-height:48px;font-size:.95rem}
 .pcol:first-child .pair{font-weight:700}
 .pair.sel{border-color:var(--accent);background:var(--accent-soft)}
-.pair.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.pair.wrong{border-color:var(--miss);background:var(--miss-soft)}
 .pair.gone{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);opacity:.55;cursor:default}
 .cxwrap{overflow-x:auto;padding:4px 0}
 .cx{--cs:min(36px, calc((100vw - 48px) / var(--cols)));display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);gap:2px;width:max-content;margin:0 auto}
@@ -240,7 +245,7 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .cx-c{position:relative;background:var(--surface);border:1.5px solid var(--ink);border-radius:3px}
 .cx-c input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:700;font-size:calc(var(--cs) * .5);text-transform:uppercase;padding:0;caret-color:var(--accent)}
 .cx-c input:focus{outline:none;background:var(--marker)}
-.cx-c.ok{background:var(--ok-soft)}.cx-c.no{background:var(--bad-soft)}
+.cx-c.ok{background:var(--ok-soft)}.cx-c.no{background:var(--miss-soft)}
 .cx-n{position:absolute;top:0;left:2px;font-size:.55rem;line-height:1;color:var(--muted);pointer-events:none}
 .cluegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .clues ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -248,7 +253,7 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .clues li.ok .clue{color:var(--ok);text-decoration:line-through}
 .slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .slot{width:2.1em;height:2.4em;border-bottom:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:1.3rem;text-transform:uppercase}
-.slots.ok .slot{border-color:var(--ok);color:var(--ok)}.slots.bad .slot{border-color:var(--bad);color:var(--bad)}
+.slots.ok .slot{border-color:var(--ok);color:var(--ok)}.slots.bad .slot{border-color:var(--miss);color:var(--miss)}
 .tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tile{width:2.6em;height:2.6em;border-radius:10px;border:1px solid var(--line);background:var(--marker);font-family:var(--f-display);font-weight:700;font-size:1.15rem;text-transform:uppercase}
 .tile[disabled]{opacity:.25}
@@ -258,7 +263,7 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .chip:hover{border-color:var(--accent)}
 .chip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
 .chip.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
-.chip.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.chip.no{border-color:var(--miss);background:var(--miss-soft);color:var(--miss)}
 .build{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:56px;padding:7px 8px;border-radius:12px;border:2px dashed var(--line);background:var(--bg)}
 .build .chip{background:var(--marker)}
 .build .ph{color:var(--muted);font-size:.9rem;padding:0 4px}
@@ -270,7 +275,7 @@ nav.tabs button.tab-gear{padding:8px 14px;font-size:1.05rem;line-height:1.5}
 .wtok{border:0;border-bottom:2px dotted var(--line);background:transparent;padding:5px 5px 3px;border-radius:6px 6px 0 0;font-size:1.02rem;color:var(--ink);cursor:pointer}
 .wtok:hover{background:var(--sunk)}
 .wtok.sel{background:var(--marker);border-bottom:2px solid var(--ink);font-weight:700}
-.wtok.no{background:var(--bad-soft);color:var(--bad);border-bottom-color:var(--bad);text-decoration:line-through}
+.wtok.no{background:var(--miss-soft);color:var(--miss);border-bottom-color:var(--miss);text-decoration:line-through}
 .wtok.yes{background:var(--ok-soft);color:var(--ok);border-bottom-color:var(--ok);font-weight:700}
 .item.prow{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .prow>strong{flex:1 1 34%;min-width:0}
@@ -495,8 +500,8 @@ const TT={
     check:t=>itemsOf(t).forEach((it,i)=>need(String(it.w||'').replace(/\s+/g,'').length>=2,'пункт '+(i+1)+': нужно слово w (минимум 2 буквы)'))},
   find:{grade:true,
     keys:(t,ti)=>{const out=[];itemsOf(t).forEach((it,ii)=>{const tk=findTokens(it.s);const si=tk.findIndex(x=>x.star);
-      out.push({k:ik(ti,ii),ok:[String(si)],show:si>=0?bare(tk[si].x):''});
-      if(it.fix!=null&&String(it.fix)!=='')out.push({k:ik(ti,ii)+'-f',ok:[].concat(it.fix).map(String),fix:true});});return out;},
+      const tap={k:ik(ti,ii),ok:[String(si)],show:si>=0?bare(tk[si].x):''};out.push(tap);
+      if(it.fix!=null&&String(it.fix)!==''){const fx={k:ik(ti,ii)+'-f',ok:[].concat(it.fix).map(String),fix:true};tap.by=fx;out.push(fx);}});return out;},
     nice:(t,k,v)=>{if(k.fix)return v;const it=itemOfKey(t,k);const tk=findTokens(it?it.s:'');return tk[+v]?bare(tk[+v].x):v;},
     item:c=>findItem(c),prompt:it=>findTokens(it.s).map(x=>x.x).join(' '),
     check:t=>itemsOf(t).forEach((it,i)=>need(findTokens(it.s).filter(x=>x.star).length===1,'пункт '+(i+1)+': отметьте звёздочками ровно одно слово с ошибкой: *goed*'))},
@@ -511,10 +516,25 @@ TT.pairs=TT.match;
 const typeOf=t=>TT[t&&t.type]||TT.link;
 const keysOf=(t,ti)=>typeOf(t).keys(t,ti);
 const gradable=t=>!!typeOf(t).grade;
-function isRight(key,val){if(val==null||val==='')return false;return key.ok.some(o=>norm(o)===norm(val));}
+/* Answer comparison: isn't = is not, I'm = I am, she's = she is / she has, commas and quotes inside don't matter. */
+const CONTR=[[/\bcan't\b/g,'can not'],[/\bcannot\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bshan't\b/g,'shall not'],[/\bain't\b/g,'is not'],
+  [/n't\b/g,' not'],[/'m\b/g,' am'],[/'re\b/g,' are'],[/'ve\b/g,' have'],[/'ll\b/g,' will']];
+const SUBJ=/^(i|you|he|she|it|we|they|there|here|that|this|what|who|where|when|why|how)'(s|d)$/;
+function forms(v){let x=norm(v).replace(/[,;:"«»“”]/g,' ');CONTR.forEach(([re,to])=>{x=x.replace(re,to);});
+  let out=[''];x.split(/\s+/).filter(Boolean).forEach(w=>{const m=w.match(SUBJ);
+    const alts=m?(m[2]==='s'?[m[1]+' is',m[1]+' has',w]:[m[1]+' would',m[1]+' had',w]):[w];
+    if(out.length*alts.length>64)alts.length=1;
+    out=out.flatMap(o=>alts.map(a=>o?o+' '+a:a));});
+  return out;}
+function same(a,b){if(norm(a)===norm(b))return true;const fb=new Set(forms(b));return forms(a).some(x=>fb.has(x));}
+function isRight(key,val){if(val==null||val==='')return false;return key.ok.some(o=>same(o,val));}
+const filled=v=>v!=null&&String(v).trim()!=='';
+// right / answered with all the item's values at hand: in find, a correct fix also counts the word as found
+function rightIn(k,vals){if(isRight(k,vals[k.k]))return true;return!!k.by&&!filled(vals[k.k])&&isRight(k.by,vals[k.by.k]);}
+function answeredIn(k,vals){return filled(vals[k.k])||(!!k.by&&filled(vals[k.by.k]));}
 function niceAnswer(t,k){if(k.show!=null)return k.show;const n=typeOf(t).nice;return n?n(t,k,k.ok[0]):k.ok[0];}
 function niceVal(t,k,v){if(v==null||v==='')return'';const n=typeOf(t).nice;return n?n(t,k,v):v;}
-function scoreOf(h,rec,which){let ok=0,tot=0;(h.tasks||[]).forEach((t,ti)=>{if(!gradable(t))return;keysOf(t,ti).forEach(k=>{tot++;if(isRight(k,(rec[which]||{})[k.k]))ok++;});});return{ok,tot};}
+function scoreOf(h,rec,which){let ok=0,tot=0;(h.tasks||[]).forEach((t,ti)=>{if(!gradable(t))return;keysOf(t,ti).forEach(k=>{tot++;if(rightIn(k,rec[which]||{}))ok++;});});return{ok,tot};}
 
 /* ----- item renderers (c = {h,t,ti,it,ii,li,keys,rec,shown,ro,setVal,tap,name,tname}) ----- */
 function radioItem(c,opts){const k=c.keys[0].k;
@@ -527,11 +547,12 @@ function textItem(c,open){const k=c.keys[0].k;
     :el('input',{type:'text',class:'txt',id:c.name,autocomplete:'off',placeholder:c.it.start||''});
   inp.value=c.rec.cur[k]||'';inp.addEventListener('input',()=>c.setVal(k,inp.value));c.li.append(inp);}
 function gapItem(c,dd){const parts=gapParts(c.it.s);const line=el('p',{class:'gapline'},(c.ii+1)+'. ');
+  const mk=k=>{if(!c.shown||!filled(c.rec.cur[k]))return'';const key=c.keys.find(x=>x.k===k);return key&&isRight(key,c.rec.cur[k])?' ok':' no';};
   parts.forEach((p,pi)=>{if(pi%2===0){line.append(p);return;}const k=ik(c.ti,c.ii)+'-g'+((pi-1)/2);
     if(dd){const opts=sshuffle(p.split('|').map(x=>x.trim()),c.name+'-'+pi);
-      const sel=el('select',{class:'dd',id:c.name+'-'+pi,'aria-label':L('choose','выберите')},el('option',{value:''},'…'),opts.map(o=>el('option',{value:o,selected:c.rec.cur[k]===o},o)));
+      const sel=el('select',{class:'dd'+mk(k),id:c.name+'-'+pi,'aria-label':L('choose','выберите')},el('option',{value:''},'…'),opts.map(o=>el('option',{value:o,selected:c.rec.cur[k]===o},o)));
       sel.addEventListener('change',()=>c.setVal(k,sel.value));line.append(sel);}
-    else{const inp=el('input',{type:'text',id:c.name+'-'+pi,autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':L('gap','пропуск')});
+    else{const inp=el('input',{type:'text',class:mk(k).trim(),id:c.name+'-'+pi,autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':L('gap','пропуск')});
       inp.value=c.rec.cur[k]||'';inp.addEventListener('input',()=>c.setVal(k,inp.value));line.append(inp);}});
   c.li.append(line);}
 // order (words) and letters: tap blocks to build the answer, tap a placed block to send it back
@@ -549,14 +570,24 @@ function seqItem(c,letters){const k=c.keys[0].k;
   const pool=el('div',{class:'chips'+(letters?' letters':'')},left.map(i=>el('button',{type:'button',class:cls,id:c.name+'-c'+i,onclick:()=>c.tap(k,join(placed.concat(i)))},chunks[i])));
   c.li.append(build);if(left.length)c.li.append(pool);}
 // find: tap the wrong / extra word; optionally write the correction
-function findItem(c){const k0=c.keys[0];const fk=c.keys.find(k=>k.fix);const tk=findTokens(c.it.s);const sel=c.rec.cur[k0.k]==null?'':String(c.rec.cur[k0.k]);
-  const wrong=c.shown&&!isRight(k0,sel);
+function findItem(c){const k0=c.keys[0];const fk=c.keys.find(k=>k.fix);const tk=findTokens(c.it.s);const vals=c.rec.cur;
+  const sel=vals[k0.k]==null?'':String(vals[k0.k]);
+  const judged=c.shown&&answeredIn(k0,vals);const right=judged&&rightIn(k0,vals);
+  const showErr=(judged&&(!right||sel===''))||(c.reveal&&!right);
   const line=el('p',{class:'wordline'},el('span',{class:'num'},(c.ii+1)+'.'),
-    tk.map((x,i)=>el('button',{type:'button',class:'wtok'+(sel===String(i)?(c.shown?(wrong?' no':' yes'):' sel'):'')+(wrong&&x.star?' yes':''),id:c.name+'-w'+i,'aria-pressed':sel===String(i)?'true':'false',
-      onclick:()=>c.tap(k0.k,sel===String(i)?'':String(i))},x.x)));
+    tk.map((x,i)=>{let cls='wtok';if(sel===String(i))cls+=judged?(right?' yes':' no'):' sel';else if(x.star&&showErr)cls+=' yes';
+      return el('button',{type:'button',class:cls,id:c.name+'-w'+i,'aria-pressed':sel===String(i)?'true':'false',
+      onclick:()=>c.tap(k0.k,sel===String(i)?'':String(i))},x.x);}));
   c.li.append(line);
-  if(fk){const inp=el('input',{type:'text',class:'txt',id:c.name+'-fix',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:L('Write the correct word','Напишите правильно')});
-    inp.value=c.rec.cur[fk.k]||'';inp.addEventListener('input',()=>c.setVal(fk.k,inp.value));c.li.append(inp);}}
+  if(!fk)return;
+  if(sel===''&&!filled(vals[fk.k])){c.li.append(el('p',{class:'small muted'},L('First tap the word with the mistake.','Сначала нажмите на слово с ошибкой.')));return;}
+  const inp=el('input',{type:'text',class:'txt'+(c.shown&&filled(vals[fk.k])?(isRight(fk,vals[fk.k])?' ok':' no'):''),id:c.name+'-fix',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:L('Write the correct word','Напишите правильно')});
+  inp.value=vals[fk.k]||'';inp.addEventListener('input',()=>c.setVal(fk.k,inp.value));c.li.append(inp);}
+// the "correct answer" line under an item
+function answerLine(t,it,ks){
+  if(t.type==='find'){const star=findTokens(it.s).find(x=>x.star);const err=star?bare(star.x):'';const fx=it.fix!=null&&String(it.fix)!==''?[].concat(it.fix)[0]:null;
+    return el('p',{class:'fix'},fx?[L('Mistake: ','Ошибка: '),el('b',null,err),' → ',el('b',null,String(fx))]:[L('Extra word: ','Лишнее слово: '),el('b',null,err)]);}
+  return el('p',{class:'fix'},L('Correct answer: ','Правильно: '),ks.map((k,i)=>[i?', ':'',el('b',null,niceAnswer(t,k))]));}
 // pairs / match: tap a row, then a card from the pool (or just a card: it goes to the first empty row)
 function pairItem(c){const k=c.keys[0].k;const v=c.rec.cur[k]||'';const st=UI[c.tname]||{};
   c.li.classList.add('prow');
@@ -589,7 +620,7 @@ function sortWhole(c){const gs=sortGroups(c.t);const items=itemsOf(c.t);const st
       el('button',{type:'button',class:'sgh',onclick:e=>{e.stopPropagation();put();}},g.name),
       el('div',{class:'chips'},order.filter(ii=>val(ii)===String(gi)).map(ii=>chip(ii,true))));
     return box;})));
-  if(c.shown){const wrong=c.keys.filter(k=>!isRight(k,c.rec.cur[k.k]));
+  {const wrong=c.keys.filter(k=>{const r=c.shown&&rightIn(k,c.rec.cur);return!r&&((c.shown&&answeredIn(k,c.rec.cur))||c.reveal);});
     if(wrong.length)wrap.append(el('p',{class:'fix'},L('Correct: ','Правильно: '),wrong.map((k,i)=>[i?'; ':'',itemOfKey(c.t,k).s+' → ',el('b',null,niceAnswer(c.t,k))])));}
   return wrap;}
 
@@ -597,13 +628,13 @@ function sortWhole(c){const gs=sortGroups(c.t);const items=itemsOf(c.t);const st
 function gapReview(c){const p=el('p',{class:'gapline'},(c.ii+1)+'. ');
   gapParts(c.it.s).forEach((x,pi)=>{if(pi%2===0)p.append(x);else p.append(...[].concat(c.mark(c.keys[(pi-1)/2])));});c.li.append(p);}
 function openReview(c){const v=c.cur[c.keys[0].k];c.li.append(el('p',{class:'muted'},(c.ii+1)+'. '+c.it.s),el('p',null,v?el('strong',null,v):el('span',{class:'ans miss'},'пока пусто')));}
-function hwRec(id){const r=S.myHw[id]||(S.myHw[id]={state:'new',cur:{},first:{},checked:{}});r.cur=r.cur||{};r.first=r.first||{};r.checked=r.checked||{};return r;}
+function hwRec(id){const r=S.myHw[id]||(S.myHw[id]={state:'new',cur:{},first:{},checked:{}});r.cur=r.cur||{};r.first=r.first||{};r.checked=r.checked||{};r.peek=r.peek||{};return r;}
 function touchHw(id){S.touched[id]=true;const r=hwRec(id);if(!r.state||r.state==='new'){r.state='doing';r.started=new Date().toISOString();}}
 function maybeAutoFinish(h){const r=hwRec(h.id);if(r.state==='done')return;
-  const all=(h.tasks||[]).every((t,ti)=>{if(gradable(t))return!!r.checked[ti];if(t.type==='open')return keysOf(t,ti).every(k=>String(r.cur[k.k]||'').trim());return true;});
+  const all=(h.tasks||[]).every((t,ti)=>{if(gradable(t))return!!r.checked[ti]&&keysOf(t,ti).every(k=>answeredIn(k,r.cur));if(t.type==='open')return keysOf(t,ti).every(k=>String(r.cur[k.k]||'').trim());return true;});
   if(all)finishHw(h,true);}
 function finishHw(h,auto){const r=hwRec(h.id);
-  (h.tasks||[]).forEach((t,ti)=>{keysOf(t,ti).forEach(k=>{if(!(k.k in r.first))r.first[k.k]=r.cur[k.k]==null?'':r.cur[k.k];});});
+  (h.tasks||[]).forEach((t,ti)=>{keysOf(t,ti).forEach(k=>{if(!filled(r.first[k.k]))r.first[k.k]=r.cur[k.k]==null?'':r.cur[k.k];});});
   r.state='done';r.finished=new Date().toISOString();saveHw(h.id);render();
   toast(L('Homework finished!','Домашка готова!'));}
 function statusOf(h){
@@ -940,9 +971,16 @@ function renderHwOpen(){
   sec.append(el('label',{class:'note small muted',for:nk},L('Notes','Заметки'),ta));
   return sec;
 }
+// grammar note: empty line = new paragraph, new line = new line, lines starting with • - – * or 1. = list
+function ruleBox(txt){const box=el('div',{class:'rule'});
+  [].concat(txt).join('\n').replace(/\r/g,'').split(/\n\s*\n+/).forEach(par=>{const lines=par.split('\n').map(x=>x.trim()).filter(Boolean);let ul=null,p=null;
+    lines.forEach(ln=>{const m=ln.match(/^(?:[•\-–—*]|\d+[.)])\s+(.*)$/);
+      if(m){if(!ul){ul=el('ul');box.append(ul);}p=null;ul.append(el('li',null,m[1]));}
+      else{ul=null;if(!p){p=el('p');box.append(p);}else p.append(el('br'));p.append(ln);}});});
+  return box;}
 function taskHead(t,ti){
   const n=t.type==='link'?null:(t.num||null);
-  return [el('h3',null,(n?n+'. ':'')+(t.title||'')),t.instr?el('p',{class:'instr'},t.instr):null,t.rule?el('div',{class:'rule'},t.rule):null,
+  return [el('h3',null,(n?n+'. ':'')+(t.title||'')),t.instr?el('p',{class:'instr'},t.instr):null,t.rule?ruleBox(t.rule):null,
     t.passage?el('div',{class:'passage'},String(t.passage).split(/\n\n+/).map(p=>el('p',null,p))):null,
     t.bank?el('div',{class:'bank','aria-label':L('Word bank','Слова для подсказки')},t.bank.map(w=>el('span',null,w))):null];
 }
@@ -953,29 +991,37 @@ function renderTask(h,t,ti,rec,ro){
   const keys=keysOf(t,ti);const shown=!!rec.checked[ti]&&!rec.dirty?.[ti];
   const setVal=(k,v)=>{rec.cur[k]=v;if(!ro){touchHw(h.id);rec.dirty=rec.dirty||{};rec.dirty[ti]=true;saveHw(h.id);if(t.type==='open')maybeAutoFinish(h);}
     else{rec.dirty=rec.dirty||{};rec.dirty[ti]=true;}};
-  const base={h,t,ti,rec,ro,shown,setVal,tap:(k,v)=>{setVal(k,v);render();},tname:'r-'+h.id+'-'+ti};
+  const rk='rev-'+h.id+'-'+ti;const reveal=!!UI[rk];
+  const base={h,t,ti,rec,ro,shown,reveal,setVal,tap:(k,v)=>{setVal(k,v);render();},tname:'r-'+h.id+'-'+ti};
+  const vals=rec.cur;
   if(tp.whole){box.append(tp.whole(Object.assign({},base,{keys,name:base.tname})));}
   else{
     const ul=el('ol',{class:'items'});
     itemsOf(t).forEach((it,ii)=>{
       const myKeys=keysFor(keys,ti,ii);
       const li=el('li',{class:'item'});
-      if(shown&&gradable(t)){const allOk=myKeys.every(k=>isRight(k,rec.cur[k.k]));li.classList.add(allOk?'good':'bad');}
+      // empty items stay neutral: no colour, no answer (unless the student opened the answers)
+      if(shown&&gradable(t)&&myKeys.some(k=>answeredIn(k,vals))){
+        if(myKeys.some(k=>answeredIn(k,vals)&&!rightIn(k,vals)))li.classList.add('bad');
+        else if(myKeys.every(k=>rightIn(k,vals)))li.classList.add('good');}
       tp.item(Object.assign({},base,{it,ii,li,keys:myKeys,name:base.tname+'-'+ii}));
-      if(shown&&gradable(t)){const wrong=myKeys.filter(k=>!isRight(k,rec.cur[k.k]));
-        if(wrong.length)li.append(el('p',{class:'fix'},L('Correct answer: ','Правильно: '),wrong.map((k,i)=>[i?', ':'',el('b',null,niceAnswer(t,k))])));}
+      if(gradable(t)){const need=myKeys.filter(k=>{const r=shown&&rightIn(k,vals);return!r&&((shown&&answeredIn(k,vals))||reveal);});
+        if(need.length)li.append(answerLine(t,it,need));}
       ul.append(li);
     });
     box.append(ul);
     if(tp.after){const a=tp.after(Object.assign({},base,{keys}));if(a)box.append(a);}
   }
   if(gradable(t)){
-    box.append(el('div',null,el('button',{class:'btn primary',type:'button',id:'chk-'+ti,onclick:()=>{
-      if(!ro){touchHw(h.id);if(!rec.checked[ti]){keys.forEach(k=>{rec.first[k.k]=rec.cur[k.k]==null?'':rec.cur[k.k];});rec.checked[ti]=true;}}
-      else rec.checked[ti]=true;
+    box.append(el('div',{class:'row'},el('button',{class:'btn primary',type:'button',id:'chk-'+ti,onclick:()=>{
+      if(!ro){touchHw(h.id);keys.forEach(k=>{if(!filled(rec.first[k.k])&&filled(rec.cur[k.k]))rec.first[k.k]=rec.cur[k.k];});}
+      rec.checked[ti]=true;
       if(rec.dirty)delete rec.dirty[ti];UI[base.tname]={};
       if(!ro){saveHw(h.id);maybeAutoFinish(h);}render();
-      const b=document.getElementById('task-'+ti);if(b)b.scrollIntoView({block:'nearest'});}},L('Check answers','Проверить'))));
+      const b=document.getElementById('task-'+ti);if(b)b.scrollIntoView({block:'nearest'});}},L('Check answers','Проверить')),
+      el('button',{class:'btn',type:'button',id:'ans-'+ti,onclick:()=>{UI[rk]=!reveal;
+        if(!reveal&&!rec.peek[ti]){rec.peek[ti]=new Date().toISOString();if(!ro){touchHw(h.id);saveHw(h.id);}}render();}},
+        reveal?L('Hide answer','Скрыть ответ'):L('Show answer','Показать ответ'))));
   }
   return box;
 }
@@ -998,10 +1044,11 @@ function renderReview(h,sec){
     const box=el('div',{class:'task'},el('h3',null,(t.num?t.num+'. ':'')+(t.title||'')),t.instr?el('p',{class:'instr'},t.instr):null);
     if(t.type==='sort')box.append(el('p',{class:'small muted'},'Группы: '+sortGroups(t).map(g=>g.name).join(' · ')));
     const keys=keysOf(t,ti);
-    if(gradable(t)&&started){const ok=keys.filter(k=>isRight(k,first[k.k])).length;box.append(el('span',{class:'pill '+(ok===keys.length?'p-done':'p-bad')},ok+' из '+keys.length+' с первой попытки'));}
+    if(gradable(t)&&started){const ok=keys.filter(k=>rightIn(k,first)).length;box.append(el('div',{class:'row'},el('span',{class:'pill '+(ok===keys.length?'p-done':'p-miss')},ok+' из '+keys.length+' с первой попытки'),
+      rec.peek&&rec.peek[ti]?el('span',{class:'pill p-new'},'смотрели ответ'):null));}
     const mark=k=>{const v=first[k.k];if(!started)return el('span',{class:'corr'},niceAnswer(t,k));
-      if(v==null||v==='')return [el('span',{class:'ans miss'},'нет ответа'),' → ',el('span',{class:'corr'},niceAnswer(t,k))];
-      if(isRight(k,v))return el('span',{class:'ans ok'},niceVal(t,k,v));
+      if(rightIn(k,first))return el('span',{class:'ans ok'},filled(v)?niceVal(t,k,v):niceAnswer(t,k));
+      if(!filled(v))return [el('span',{class:'ans miss'},'нет ответа'),' → ',el('span',{class:'corr'},niceAnswer(t,k))];
       return [el('span',{class:'ans no'},niceVal(t,k,v)),' → ',el('span',{class:'corr'},niceAnswer(t,k))];};
     const ul=el('ol',{class:'items'});
     itemsOf(t).forEach((it,ii)=>{
@@ -1012,7 +1059,7 @@ function renderReview(h,sec){
         li.append(el('p',null,(ii+1)+'. '+(pr||'')));
         myKeys.forEach(k=>li.append(el('p',null,k.fix?'Исправление: ':'',...[].concat(mark(k)))));}
       if(gradable(t)&&started){
-        const bad=myKeys.some(k=>!isRight(k,first[k.k]));if(bad)li.classList.add('bad');
+        const bad=myKeys.some(k=>!rightIn(k,first));if(bad)li.classList.add('bad');
         const changed=myKeys.filter(k=>(cur[k.k]||'')!==(first[k.k]||'')&&cur[k.k]);
         if(changed.length)li.append(el('p',{class:'later'},'Потом исправила на: ',changed.map((k,i)=>[i?', ':'',niceVal(t,k,cur[k.k])+(isRight(k,cur[k.k])?' ✓':' ✗')])));
       }
@@ -1219,7 +1266,7 @@ context(P,pool){const st=P.st;const w=S.words.find(x=>x.id===st.ids[st.i]);
   const parts=String(w.cloze).split(/\{\{.+?\}\}/);
   const inp=el('input',{type:'text',class:'txt inline',id:'ctx-in',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':L('Missing word','Пропущенное слово'),disabled:!!st.res});inp.value=st.val;
   inp.addEventListener('input',()=>{st.val=inp.value;});
-  const check=()=>{if(st.res)return;const ok=alts.some(a=>norm(a)===norm(st.val));st.res=ok?'ok':'bad';if(ok)st.score++;record(w.id,ok);render();};
+  const check=()=>{if(st.res)return;const ok=alts.some(a=>same(a,st.val));st.res=ok?'ok':'bad';if(ok)st.score++;record(w.id,ok);render();};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();st.res?nextQ():check();}});
   const nextQ=()=>{st.i++;st.val='';st.res=null;st.hint=false;render();setTimeout(()=>{const x=document.getElementById('ctx-in');if(x)x.focus();},0);};
   const sent=el('p',{class:'ctx-sent'},parts[0],inp,parts.slice(1).join(''));
