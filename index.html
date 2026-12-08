@@ -19,7 +19,7 @@ body{margin:0}
 :root{
   --bg:#EEF2EE; --surface:#FFFFFF; --sunk:#E3EAE5; --ink:#1F2B27; --muted:#5B6964; --line:#D3DDD7;
   --accent:#2E5A78; --accent-soft:#DCE7EF; --marker:#F3E4A6;
-  --ok:#2F7A55; --ok-soft:#DCEFE3; --warn:#8A6417; --warn-soft:#F6EBCF; --info:#2E5A78; --info-soft:#DCE7EF; --bad:#A3423A; --bad-soft:#F5DEDB; --miss:#2F5FD0; --miss-soft:#E2EAFD;
+  --ok:#2F7A55; --ok-soft:#DCEFE3; --warn:#8A6417; --warn-soft:#F6EBCF; --info:#2E5A78; --info-soft:#DCE7EF; --bad:#A3423A; --bad-soft:#F5DEDB; --miss:var(--bad); --miss-soft:var(--bad-soft);
   --teacher:#6B4E8A; --teacher-soft:#ECE4F3;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -28,12 +28,12 @@ body{margin:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#151C1A; --surface:#1D2623; --sunk:#25302C; --ink:#E5ECE8; --muted:#9AA9A3; --line:#33403B;
   --accent:#8DB7D6; --accent-soft:#233746; --marker:#5C5122;
-  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:#8DB7FF; --miss-soft:#1E2E4A;
+  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:var(--bad); --miss-soft:var(--bad-soft);
   --teacher:#C3A8E0; --teacher-soft:#2E2639; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#151C1A; --surface:#1D2623; --sunk:#25302C; --ink:#E5ECE8; --muted:#9AA9A3; --line:#33403B;
   --accent:#8DB7D6; --accent-soft:#233746; --marker:#5C5122;
-  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:#8DB7FF; --miss-soft:#1E2E4A;
+  --ok:#7CC9A0; --ok-soft:#1F3A2C; --warn:#E2BF6E; --warn-soft:#3A3120; --info:#8DB7D6; --info-soft:#233746; --bad:#E59389; --bad-soft:#3E2523; --miss:var(--bad); --miss-soft:var(--bad-soft);
   --teacher:#C3A8E0; --teacher-soft:#2E2639; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
