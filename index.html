@@ -1575,8 +1575,24 @@ if(TG){try{TG.ready();TG.expand();}catch(e){}applyTheme();
    а свежие с сервера (Google Apps Script отвечает за 2–5 секунд) подгружаются в фоне и тихо заменяют их. */
 const TGUID=(((TG&&TG.initDataUnsafe)||{}).user||{}).id||'';
 const CKEY='desk-cache-v1-'+TGUID;
-function readCache(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'null');return c&&typeof c==='object'?c:null;}catch(e){return null;}}
-function writeCache(patch){if(!TGUID)return;try{const c=readCache()||{};Object.assign(c,patch);localStorage.setItem(CKEY,JSON.stringify(c));}catch(e){}}
+// Хранилище: обычное хранилище страницы и, если Telegram его поддерживает, ещё и DeviceStorage самого Telegram.
+// Telegram на компьютере может стирать обычное хранилище между открытиями, а DeviceStorage он сохраняет.
+const DS=()=>{try{return TGUID&&tgOK('9.0')&&TG.DeviceStorage?TG.DeviceStorage:null;}catch(e){return null;}};
+let CACHE=null;
+const asObj=v=>{try{const o=JSON.parse(v||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}};
+function loadCache(){
+  let c=null;try{c=asObj(localStorage.getItem(CKEY));}catch(e){}
+  if(c){CACHE=c;return Promise.resolve(c);}
+  const ds=DS();if(!ds){CACHE={};return Promise.resolve(CACHE);}
+  return new Promise(res=>{let done=false;
+    const fin=v=>{if(done)return;done=true;CACHE=asObj(v)||{};res(CACHE);};
+    setTimeout(()=>fin(null),800); // не ждём Telegram дольше 0,8 с
+    try{ds.getItem(CKEY,(err,v)=>fin(err?null:v));}catch(e){fin(null);}});
+}
+function readCache(){return CACHE;}
+function writeCache(patch){if(!TGUID)return;CACHE=Object.assign(CACHE||{},patch);const str=JSON.stringify(CACHE);
+  try{localStorage.setItem(CKEY,str);}catch(e){}
+  const ds=DS();if(ds)try{ds.setItem(CKEY,str,()=>{});}catch(e){}}
 function cachedLoad(sid){const c=readCache();return c&&c.loads&&sid?c.loads[sid]||null:null;}
 function cacheLoad(sid,j){const c=readCache()||{};const loads=c.loads||{};delete loads[sid];loads[sid]=j;
   const ids=Object.keys(loads);while(ids.length>8)delete loads[ids.shift()]; // храним не больше 8 учеников
@@ -1607,7 +1623,7 @@ let cacheBase=null; // прогресс ученика, который был п
 async function boot(){
   if(!TG||!TG.initData){S.role='outside';S.ready=true;render();return;}
   S.fresh=false;S.ready=false;
-  const c=readCache();
+  const c=await loadCache();
   if(c&&c.me&&(c.me.role==='teacher'||c.me.role==='student')){
     applyMe(c.me);const cl=cachedLoad(S.sid);
     if(cl){applyLoad(cl);S.ready=true;if(S.role==='student')cacheBase=clone(S.prog);}
