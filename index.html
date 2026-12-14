@@ -348,7 +348,7 @@ details.add textarea.big{min-height:140px;font-family:ui-monospace,Menlo,monospa
 
 <script>
 (function(){
-const S={db:null,user:null,ready:false,role:'loading',uid:null,preview:false,
+const S={db:null,user:null,ready:false,fresh:false,role:'loading',uid:null,preview:false,
   hw:[],words:[],pays:[],lessons:[],
   prog:{hw:{},known:{},wstat:{},best:{},srs:{}},allProg:{hw:{},known:{},wstat:{},best:{},srs:{}},
   myHw:{},touched:{},allHw:{},
@@ -419,7 +419,8 @@ function markPending(path,data){try{const m=readPending();if(data===undefined)de
 const isPending=path=>{const w=W[path];return!!w&&!!(w.busy||w.again||w.t||w.retry);};
 function queueWrite(path,getData,delay){const w=W[path]||(W[path]={busy:false,again:false,t:null});w.get=getData;clearTimeout(w.t);
   w.t=setTimeout(()=>{w.t=null;runWrite(path);},delay==null?500:delay);}
-async function runWrite(path){const w=W[path];if(w.busy){w.again=true;return;}w.busy=true;w.retry=false;
+async function runWrite(path){const w=W[path];if(w.busy){w.again=true;return;}
+  if(!S.fresh){clearTimeout(w.t);w.t=setTimeout(()=>{w.t=null;runWrite(path);},700);return;} // показаны сохранённые на телефоне данные: ждём свежие с сервера, чтобы не затереть прогрессw.busy=true;w.retry=false;
   const data=clone(w.get());markPending(path,data);
   try{await S.db.doc(path).set(data);if(!w.again)markPending(path,undefined);if(S.offline){S.offline=false;renderNotice();}}
   catch(e){w.busy=false;w.again=false;w.retry=true;
@@ -821,7 +822,8 @@ function renderNotice(){
 /* ---------- teacher: students & invites ---------- */
 const inviteLink=s=>'https://t.me/'+(CFG.bot||'')+'?startapp='+s.invite;
 async function pickStudent(id){S.sid=id;try{localStorage.setItem('desk-sid',id);}catch(e){}
-  S.openHw=null;S.practice=null;S.hw=[];S.words=[];S.lessons=[];S.pays=[];S.allProg=normProg();S.allHw={};S.ready=false;render();
+  S.openHw=null;S.practice=null;S.hw=[];S.words=[];S.lessons=[];S.pays=[];S.allProg=normProg();S.allHw={};S.ready=false;
+  const cl=cachedLoad(id);if(cl){applyLoad(cl);S.ready=true;}render();
   try{await reload();}catch(e){toast('Не загрузилось: '+e.message);}}
 async function tCall(action,payload,ok){try{const r=await api(action,payload);
   if(r.students)S.students=r.students;if(r.pending)S.pending=r.pending;if(ok)toast(ok);render();return r;}
@@ -1569,33 +1571,79 @@ if(TG){try{TG.ready();TG.expand();}catch(e){}applyTheme();
     else if(S.openHw)S.openHw=null;render();window.scrollTo(0,0);});}catch(e){}}
 
 /* ---------- boot & refresh ---------- */
-async function reload(){
-  const sid=S.sid;const j=await api('load',{student:sid});if(sid!==S.sid)return;
+/* Быстрый старт: последние данные кабинета хранятся на телефоне. При открытии они показываются сразу,
+   а свежие с сервера (Google Apps Script отвечает за 2–5 секунд) подгружаются в фоне и тихо заменяют их. */
+const TGUID=(((TG&&TG.initDataUnsafe)||{}).user||{}).id||'';
+const CKEY='desk-cache-v1-'+TGUID;
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'null');return c&&typeof c==='object'?c:null;}catch(e){return null;}}
+function writeCache(patch){if(!TGUID)return;try{const c=readCache()||{};Object.assign(c,patch);localStorage.setItem(CKEY,JSON.stringify(c));}catch(e){}}
+function cachedLoad(sid){const c=readCache();return c&&c.loads&&sid?c.loads[sid]||null:null;}
+function cacheLoad(sid,j){const c=readCache()||{};const loads=c.loads||{};delete loads[sid];loads[sid]=j;
+  const ids=Object.keys(loads);while(ids.length>8)delete loads[ids.shift()]; // храним не больше 8 учеников
+  writeCache({loads});}
+// Ученик успел что-то отметить, пока были видны данные с телефона: берём свежий прогресс с сервера и поверх — только его изменения.
+function mergeProg(base,local,server){const out=normProg(server);
+  for(const sec in out){const b=base[sec]||{},l=local[sec]||{};
+    for(const k of new Set([...Object.keys(b),...Object.keys(l)]))
+      if(JSON.stringify(l[k])!==JSON.stringify(b[k])){if(k in l)out[sec][k]=l[k];else delete out[sec][k];}}
+  return out;}
+function applyMe(me){S.db=DB;S.role=me.role;
+  if(me.role==='teacher'){S.students=me.students||[];S.pending=me.pending||[];
+    if(!S.students.some(s=>s.id===S.sid)){let saved=null;try{saved=localStorage.getItem('desk-sid');}catch(e){}
+      S.sid=((S.students.find(s=>s.id===saved)||S.students[0])||{}).id||null;}}
+  else if(me.role==='student'){S.student=me.student;S.sid=S.uid=me.student.id;}
+  else{S.guestName=me.name||'';S.sid=null;}}
+function applyLoad(j){
   S.hw=j.homework||[];S.words=j.words||[];S.lessons=j.lessons||[];S.pays=j.payments||[];
   if(S.role==='teacher'){S.allProg=normProg(j.progress);S.allHw=j.hwprog||{};}
   else{if(j.student)S.student=j.student;
     if(!isPending('progress/'+S.uid))S.prog=normProg(j.progress);
-    const hp=j.hwprog||{};for(const id in hp)if(!S.touched[id])S.myHw[id]=clone(hp[id]);}
-  S.ready=true;safeRender();
+    const hp=j.hwprog||{};for(const id in hp)if(!S.touched[id])S.myHw[id]=clone(hp[id]);}}
+async function reload(){
+  const sid=S.sid;const j=await api('load',{student:sid});if(sid!==S.sid)return;
+  applyLoad(j);cacheLoad(sid,j);S.ready=true;safeRender();
 }
+let cacheBase=null; // прогресс ученика, который был показан из памяти телефона
 async function boot(){
   if(!TG||!TG.initData){S.role='outside';S.ready=true;render();return;}
-  S.role='loading';S.ready=false;render();
+  S.fresh=false;S.ready=false;
+  const c=readCache();
+  if(c&&c.me&&(c.me.role==='teacher'||c.me.role==='student')){
+    applyMe(c.me);const cl=cachedLoad(S.sid);
+    if(cl){applyLoad(cl);S.ready=true;if(S.role==='student')cacheBase=clone(S.prog);}
+  }else S.role='loading';
+  render();
+  await sync();
+}
+async function sync(){
   try{
-    const me=await api('me',{invite:(TG.initDataUnsafe||{}).start_param||''});
-    S.db=DB;S.role=me.role;
-    if(me.role==='teacher'){S.students=me.students||[];S.pending=me.pending||[];
-      let saved=null;try{saved=localStorage.getItem('desk-sid');}catch(e){}
-      S.sid=((S.students.find(s=>s.id===saved)||S.students[0])||{}).id||null;}
-    else if(me.role==='student'){S.student=me.student;S.sid=S.uid=me.student.id;}
-    else S.guestName=me.name||'';
-    if(S.sid)await reload();
+    // «me» и «load» уходят на сервер одновременно, а не по очереди: так ждать приходится один раз, а не два.
+    const guess=(S.role==='teacher'||S.role==='student')?S.sid:null;
+    const pMe=api('me',{invite:(TG.initDataUnsafe||{}).start_param||''});
+    const pLoad=guess?api('load',{student:guess}).catch(()=>null):null;
+    const me=await pMe;
+    writeCache({me});applyMe(me);
+    if(S.sid){
+      let j=pLoad?await pLoad:null;
+      if(!j||j.role||guess!==S.sid)j=await api('load',{student:S.sid});
+      if(S.role==='student'&&cacheBase){const server=normProg(j.progress);
+        S.prog=mergeProg(cacheBase,S.prog,server);j=Object.assign({},j,{progress:S.prog});}
+      applyLoad(j);cacheLoad(S.sid,j);
+    }
+    S.fresh=true;cacheBase=null;
     if(S.role==='student')flushPending();
-  }catch(e){S.role='error';S.err=e;}
-  S.ready=true;render();
+    if(S.offline){S.offline=false;}
+  }catch(e){
+    // Есть сохранённые данные: оставляем их на экране и пробуем ещё раз позже. Без них — экран ошибки.
+    if(S.ready&&S.role!=='loading'&&e.code!=='auth'&&e.code!=='setup'){S.offline=true;}
+    else{S.role='error';S.err=e;}
+  }
+  S.ready=true;safeRender();
 }
 let lastRefresh=0;
-function refresh(){if(!S.sid||document.visibilityState!=='visible'||Date.now()-lastRefresh<15000)return;lastRefresh=Date.now();
+function refresh(){if(document.visibilityState!=='visible'||Date.now()-lastRefresh<15000)return;
+  if(!S.fresh&&TG&&TG.initData&&S.role!=='error'&&S.role!=='loading'){lastRefresh=Date.now();sync();return;}
+  if(!S.sid)return;lastRefresh=Date.now();
   reload().catch(()=>{});
   if(S.role==='teacher')api('me').then(m=>{S.students=m.students||S.students;S.pending=m.pending||[];safeRender();}).catch(()=>{});}
 setInterval(refresh,60000);
