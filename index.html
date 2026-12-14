@@ -824,6 +824,7 @@ const inviteLink=s=>'https://t.me/'+(CFG.bot||'')+'?startapp='+s.invite;
 async function pickStudent(id){S.sid=id;try{localStorage.setItem('desk-sid',id);}catch(e){}
   S.openHw=null;S.practice=null;S.hw=[];S.words=[];S.lessons=[];S.pays=[];S.allProg=normProg();S.allHw={};S.ready=false;
   const cl=cachedLoad(id);if(cl){applyLoad(cl);S.ready=true;}render();
+  if(cl&&prefetching)return; // свежие данные этого ученика как раз подгружаются в фоне
   try{await reload();}catch(e){toast('Не загрузилось: '+e.message);}}
 async function tCall(action,payload,ok){try{const r=await api(action,payload);
   if(r.students)S.students=r.students;if(r.pending)S.pending=r.pending;if(ok)toast(ok);render();return r;}
@@ -869,6 +870,11 @@ function studentBar(){
   return box;
 }
 function renderSummary(){
+  if(!S.ready){const dots=()=>el('b',{class:'muted'},'…');
+    $('#summary').replaceChildren(
+      el('div',{class:'stat'},el('span',{class:'label'},L('Homework done','Домашка сделана')),dots()),
+      el('div',{class:'stat'},el('span',{class:'label'},L('Words learned','Слов выучено')),dots()),
+      el('div',{class:'stat'},el('span',{class:'label'},L('Lesson balance','Баланс')),dots()));return;}
   const p=progView();const total=S.hw.length;
   const done=S.hw.filter(h=>{const c=statusOf(h)[0];return c==='p-done'||c==='p-checked';}).length;
   const known=S.words.filter(w=>learned(w.id)).length;const doingN=S.words.filter(w=>wordStatus(w.id)==='doing').length;
@@ -1595,8 +1601,21 @@ function writeCache(patch){if(!TGUID)return;CACHE=Object.assign(CACHE||{},patch)
   const ds=DS();if(ds)try{ds.setItem(CKEY,str,()=>{});}catch(e){}}
 function cachedLoad(sid){const c=readCache();return c&&c.loads&&sid?c.loads[sid]||null:null;}
 function cacheLoad(sid,j){const c=readCache()||{};const loads=c.loads||{};delete loads[sid];loads[sid]=j;
-  const ids=Object.keys(loads);while(ids.length>8)delete loads[ids.shift()]; // храним не больше 8 учеников
+  // храним не больше ~3 МБ: если учеников много, первыми выпадают те, кого открывали давно
+  const ids=Object.keys(loads);while(ids.length>1&&JSON.stringify(loads).length>3e6)delete loads[ids.shift()];
   writeCache({loads});}
+// Учитель: после открытия кабинета данные остальных учеников тихо подгружаются по два за раз,
+// чтобы при выборе ученика всё было на экране сразу, без нулей и ожидания.
+let prefetching=false;
+async function prefetchStudents(){
+  if(S.role!=='teacher'||prefetching)return;prefetching=true;
+  const queue=S.students.map(s=>s.id).filter(id=>id!==S.sid);
+  const worker=async()=>{while(queue.length){const id=queue.shift();
+    try{const j=await api('load',{student:id});
+      if(id===S.sid){applyLoad(j);S.ready=true;safeRender();} // учитель уже открыл этого ученика
+      const keepCur=cachedLoad(S.sid);cacheLoad(id,j);if(keepCur&&id!==S.sid)cacheLoad(S.sid,keepCur);}
+    catch(e){if(e.code==='offline')break;}}};
+  await Promise.all([worker(),worker()]);prefetching=false;}
 // Ученик успел что-то отметить, пока были видны данные с телефона: берём свежий прогресс с сервера и поверх — только его изменения.
 function mergeProg(base,local,server){const out=normProg(server);
   for(const sec in out){const b=base[sec]||{},l=local[sec]||{};
@@ -1647,6 +1666,7 @@ async function sync(){
       applyLoad(j);cacheLoad(S.sid,j);
     }
     S.fresh=true;cacheBase=null;
+    if(S.role==='teacher')setTimeout(prefetchStudents,0);
     if(S.role==='student')flushPending();
     if(S.offline){S.offline=false;}
   }catch(e){
